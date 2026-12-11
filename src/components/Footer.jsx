@@ -1,79 +1,39 @@
-import { Link } from 'react-router-dom'
 import Logo from './Logo'
-import { ContactIcons, FOOTER_SPECIALIZATIONS, NAV_LINKS } from '../data'
+import { GitHubIcon, LinkedInIcon, Icon } from './Icons'
+import { NAV_LINKS, PROFILE } from '../data'
+import { scrollToSection } from '../scroll'
 
 export default function Footer() {
+  const go = (id) => (e) => { if (scrollToSection(id)) e.preventDefault() }
+
   return (
     <footer className="footer">
-      <div className="container">
-        <div className="footer-grid">
-          <div className="footer-col footer-col-brand">
-            <div className="footer-brand">
-              <Logo />
-              <span className="footer-brand-name">Sunaina Yaseen</span>
-            </div>
-            <p className="footer-brand-tagline">
-              SQA Engineer making every release reliable through manual testing, test automation, and API &amp; performance testing.
-            </p>
-          </div>
-
-          <div className="footer-col">
-            <h4 className="footer-col-title">Explore</h4>
-            <ul className="footer-col-list">
-              {NAV_LINKS.map((link) => (
-                <li key={link.to}>
-                  <Link to={link.to}>{link.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4 className="footer-col-title">Specializations</h4>
-            <ul className="footer-col-list">
-              {FOOTER_SPECIALIZATIONS.map((item) => (
-                <li key={item}><span>{item}</span></li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="footer-col">
-            <h4 className="footer-col-title">Let&apos;s Connect</h4>
-            <ul className="footer-connect-list">
-              <li>
-                <a href="mailto:sunainayaseen561@gmail.com">
-                  <span className="footer-connect-icon"><ContactIcons.Email /></span>
-                  Email
-                </a>
-              </li>
-              <li>
-                <a href="tel:+923201436593">
-                  <span className="footer-connect-icon"><ContactIcons.Phone /></span>
-                  Phone
-                </a>
-              </li>
-              <li>
-                <a href="https://www.linkedin.com/in/sunaina-yaseen-160695277" target="_blank" rel="noopener noreferrer">
-                  <span className="footer-connect-icon"><ContactIcons.LinkedIn /></span>
-                  LinkedIn
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/Sunainayaseen" target="_blank" rel="noopener noreferrer">
-                  <span className="footer-connect-icon"><ContactIcons.GitHub /></span>
-                  GitHub
-                </a>
-              </li>
-            </ul>
+      <div className="container footer__inner">
+        <div className="footer__brand">
+          <Logo size={32} />
+          <div>
+            <p className="footer__name">{PROFILE.name}</p>
+            <p className="footer__role">AI/ML Engineer · Full-Stack Developer · {PROFILE.location}</p>
           </div>
         </div>
 
-        <div className="footer-bottom">
-          <p className="footer-text">© {new Date().getFullYear()} Sunaina Yaseen. All rights reserved.</p>
-          <div className="footer-bottom-links">
-            <span>Built &amp; tested with care</span>
-          </div>
-        </div>
+        <nav aria-label="Footer">
+          <ul className="footer__links">
+            {NAV_LINKS.map((l) => (
+              <li key={l.id}><a href={`/#${l.id}`} onClick={go(l.id)}>{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+
+        <ul className="footer__social">
+          <li><a href={`mailto:${PROFILE.email}`} aria-label="Email"><Icon.mail size={18} /></a></li>
+          <li><a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (opens in a new tab)"><LinkedInIcon size={18} /></a></li>
+          <li><a href={PROFILE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub (opens in a new tab)"><GitHubIcon size={18} /></a></li>
+        </ul>
+      </div>
+      <div className="container footer__bottom">
+        <p>© {new Date().getFullYear()} {PROFILE.name}</p>
+        <p>Built with React &amp; Vite</p>
       </div>
     </footer>
   )

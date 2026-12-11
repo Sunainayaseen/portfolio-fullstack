@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ContactIcons } from '../data'
+import Section, { Reveal } from './Section'
+import { Icon, GitHubIcon, LinkedInIcon, WhatsAppIcon } from './Icons'
+import { PROFILE } from '../data'
 
 // Same-origin by default: Vercel serves /api/contact, and Vite proxies /api to Flask in dev.
 const API_BASE = import.meta.env.VITE_API_URL || ''
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
-const OWNER_EMAIL = 'sunainayaseen561@gmail.com'
+// Gmail ignores dots, so this is the same inbox the FormSubmit alias below was activated for
+const OWNER_EMAIL = PROFILE.email
 const REQUEST_TIMEOUT_MS = 15000
-const WHATSAPP_NUMBER = '923201436593'
+const WHATSAPP_NUMBER = PROFILE.whatsapp
 // FormSubmit's alias for OWNER_EMAIL (from the activation email), so the address isn't exposed in the request
 const FORMSUBMIT_ID = '06ad5c1dfb3572ea0cd80a31f1f371c4'
 
@@ -89,8 +91,7 @@ function validateContactForm(data) {
   return errors
 }
 
-export default function ContactSection({ className = '', isPage = false }) {
-  const Title = isPage ? motion.h1 : motion.h2
+export default function ContactSection() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '', website: '' })
   const [formSubmitted, setFormSubmitted] = useState(false)
   const [formSubmitting, setFormSubmitting] = useState(false)
@@ -166,7 +167,7 @@ export default function ContactSection({ className = '', isPage = false }) {
       setFormError(true)
       setFormErrorMsg(
         backup.needsActivation
-          ? 'Form not activated yet: open sunainayaseen561@gmail.com, find the FormSubmit email and click "Activate Form".'
+          ? `Form not activated yet: open ${OWNER_EMAIL}, find the FormSubmit email and click "Activate Form".`
           : "Your message couldn't be sent. Please try again in a moment.",
       )
     } finally {
@@ -174,200 +175,124 @@ export default function ContactSection({ className = '', isPage = false }) {
     }
   }
 
+  const field = (name) => ({
+    className: `input ${fieldErrors[name] ? 'input--invalid' : ''}`,
+    value: formData[name],
+    onChange: updateField(name),
+    'aria-invalid': !!fieldErrors[name],
+    'aria-describedby': fieldErrors[name] ? `contact-${name}-error` : undefined,
+  })
+  const error = (name) => fieldErrors[name] && (
+    <span id={`contact-${name}-error`} className="field-error">{fieldErrors[name]}</span>
+  )
+
+  const channels = [
+    { href: `mailto:${PROFILE.email}`, label: 'Email', value: PROFILE.email, icon: <Icon.mail size={18} /> },
+    { href: PROFILE.linkedin, label: 'LinkedIn', value: 'in/sunaina-yaseen', icon: <LinkedInIcon size={18} />, external: true },
+    { href: PROFILE.github, label: 'GitHub', value: `@${PROFILE.githubUser}`, icon: <GitHubIcon size={18} />, external: true },
+    { href: `https://wa.me/${WHATSAPP_NUMBER}`, label: 'WhatsApp', value: 'Chat with me', icon: <WhatsAppIcon size={18} />, external: true },
+    { href: PROFILE.phoneHref, label: 'Phone', value: PROFILE.phone, icon: <Icon.phone size={18} /> },
+  ]
+
   return (
-    <section className={`section contact visible ${className}`}>
-      <div className="container">
-        <Title
-          className="section-title"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5 }}
-        >
-          Need a Release You Can Trust? Let&apos;s Talk.
-        </Title>
-        <p className="section-subtitle">Whether it's an SQA role, a test strategy, or an automation suite, I'd love to hear about it.</p>
-
-        <div className="contact-layout">
-          <motion.div
-            className="contact-form-wrapper card-shine"
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <h3 className="contact-panel-title">Send a message</h3>
-            <form className="contact-form" onSubmit={handleContactSubmit} noValidate>
-              <div className="contact-form-inner">
-                {/* Honeypot field – hidden from real users, bots tend to fill every field */}
-                <div className="form-honeypot" aria-hidden="true">
-                  <label htmlFor="contact-website">Website</label>
-                  <input
-                    id="contact-website"
-                    type="text"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={formData.website}
-                    onChange={(e) => setFormData((p) => ({ ...p, website: e.target.value }))}
-                  />
-                </div>
-                <div className="form-row">
-                  <div className="form-group">
-                    <label htmlFor="contact-name" className="form-label">Name</label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      className={`form-input ${fieldErrors.name ? 'field-invalid' : ''}`}
-                      placeholder="Your name"
-                      autoComplete="name"
-                      maxLength={100}
-                      value={formData.name}
-                      onChange={updateField('name')}
-                      aria-invalid={!!fieldErrors.name}
-                      aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
-                      required
-                    />
-                    {fieldErrors.name && <span id="contact-name-error" className="field-error">{fieldErrors.name}</span>}
-                  </div>
-                  <div className="form-group">
-                    <label htmlFor="contact-email" className="form-label">Email</label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      className={`form-input ${fieldErrors.email ? 'field-invalid' : ''}`}
-                      placeholder="your@email.com"
-                      autoComplete="email"
-                      value={formData.email}
-                      onChange={updateField('email')}
-                      aria-invalid={!!fieldErrors.email}
-                      aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
-                      required
-                    />
-                    {fieldErrors.email && <span id="contact-email-error" className="field-error">{fieldErrors.email}</span>}
-                  </div>
-                </div>
-                <div className="form-group">
-                  <label htmlFor="contact-subject" className="form-label">Subject</label>
-                  <input
-                    id="contact-subject"
-                    type="text"
-                    className={`form-input ${fieldErrors.subject ? 'field-invalid' : ''}`}
-                    placeholder="e.g. SQA role at your company"
-                    maxLength={150}
-                    value={formData.subject}
-                    onChange={updateField('subject')}
-                    aria-invalid={!!fieldErrors.subject}
-                    aria-describedby={fieldErrors.subject ? 'contact-subject-error' : undefined}
-                  />
-                  {fieldErrors.subject && <span id="contact-subject-error" className="field-error">{fieldErrors.subject}</span>}
-                </div>
-                <div className="form-group">
-                  <label htmlFor="contact-message" className="form-label">Message</label>
-                  <textarea
-                    id="contact-message"
-                    className={`form-textarea ${fieldErrors.message ? 'field-invalid' : ''}`}
-                    placeholder="Tell me about the role or project (at least 10 characters)"
-                    rows={5}
-                    maxLength={5000}
-                    value={formData.message}
-                    onChange={updateField('message')}
-                    aria-invalid={!!fieldErrors.message}
-                    aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
-                    required
-                  />
-                  {fieldErrors.message && <span id="contact-message-error" className="field-error">{fieldErrors.message}</span>}
-                </div>
-                {formSubmitted ? (
-                  <div className="form-success" role="status" aria-live="polite">
-                    <span className="form-success-icon" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
-                    </span>
-                    <div className="form-success-content">
-                      <strong className="form-success-title">Message sent</strong>
-                      <p className="form-success-text">Thanks for reaching out. I&apos;ll get back to you at your email soon.</p>
-                      <button type="button" className="form-success-again" onClick={() => setFormSubmitted(false)}>
-                        Send another message
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    {formError && (
-                      <div className="form-error" role="alert">
-                        <p>{formErrorMsg || 'Could not send. Please try again.'}</p>
-                      </div>
-                    )}
-                    <button type="submit" className="form-submit btn-primary" disabled={formSubmitting} aria-busy={formSubmitting}>
-                      {formSubmitting ? 'Sending…' : 'Send message'}
-                    </button>
-                    <button type="button" className="form-whatsapp" onClick={handleWhatsApp}>
-                      <ContactIcons.WhatsApp />
-                      Send on WhatsApp
-                    </button>
-                  </>
-                )}
+    <Section
+      id="contact"
+      index="08"
+      kicker="Contact"
+      title="Let’s build something intelligent"
+      intro="Hiring for an AI/ML or software engineering role, or have a project in mind? Send a message and I’ll get back to you."
+    >
+      <div className="contact">
+        <Reveal className="contact__form card">
+          <form onSubmit={handleContactSubmit} noValidate>
+            {/* Honeypot field: hidden from real users, bots tend to fill every field */}
+            <div className="form-honeypot" aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formData.website}
+                onChange={(e) => setFormData((p) => ({ ...p, website: e.target.value }))}
+              />
+            </div>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="contact-name">Name</label>
+                <input id="contact-name" type="text" placeholder="Your name" autoComplete="name" maxLength={100} required {...field('name')} />
+                {error('name')}
               </div>
-            </form>
-          </motion.div>
-
-          <motion.div
-            className="contact-direct-wrapper card-shine"
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <h3 className="contact-panel-title">Reach out directly</h3>
-            <div className="contact-direct">
-              <div className="contact-cards">
-                <a href="mailto:sunainayaseen561@gmail.com" className="contact-card card-shine">
-                  <span className="contact-icon">
-                    <ContactIcons.Email />
-                  </span>
-                  <h3>Email</h3>
-                  <p>sunainayaseen561@gmail.com</p>
-                </a>
-                <a href="https://www.linkedin.com/in/sunaina-yaseen-160695277" target="_blank" rel="noopener noreferrer" className="contact-card card-shine">
-                  <span className="contact-icon">
-                    <ContactIcons.LinkedIn />
-                  </span>
-                  <h3>LinkedIn</h3>
-                  <p>Connect with me</p>
-                </a>
-                <a href="https://github.com/Sunainayaseen" target="_blank" rel="noopener noreferrer" className="contact-card card-shine">
-                  <span className="contact-icon">
-                    <ContactIcons.GitHub />
-                  </span>
-                  <h3>GitHub</h3>
-                  <p>View my repositories</p>
-                </a>
-                <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="contact-card card-shine">
-                  <span className="contact-icon">
-                    <ContactIcons.WhatsApp />
-                  </span>
-                  <h3>WhatsApp</h3>
-                  <p>Chat with me</p>
-                </a>
-                <a href="tel:+923201436593" className="contact-card card-shine">
-                  <span className="contact-icon">
-                    <ContactIcons.Phone />
-                  </span>
-                  <h3>Phone</h3>
-                  <p>+92 320 1436593</p>
-                </a>
-                <div className="contact-card contact-card-static">
-                  <span className="contact-icon">
-                    <ContactIcons.Location />
-                  </span>
-                  <h3>Location</h3>
-                  <p>Lahore, Pakistan</p>
-                </div>
+              <div className="form-group">
+                <label htmlFor="contact-email">Email</label>
+                <input id="contact-email" type="email" placeholder="you@company.com" autoComplete="email" required {...field('email')} />
+                {error('email')}
               </div>
             </div>
-          </motion.div>
-        </div>
+            <div className="form-group">
+              <label htmlFor="contact-subject">Subject <span className="optional">(optional)</span></label>
+              <input id="contact-subject" type="text" placeholder="e.g. AI/ML Engineer role at your company" maxLength={150} {...field('subject')} />
+              {error('subject')}
+            </div>
+            <div className="form-group">
+              <label htmlFor="contact-message">Message</label>
+              <textarea id="contact-message" placeholder="Tell me about the role or project (at least 10 characters)" rows={5} maxLength={5000} required {...field('message')} />
+              {error('message')}
+            </div>
+
+            {formSubmitted ? (
+              <div className="form-success" role="status" aria-live="polite">
+                <span className="form-success__icon" aria-hidden="true"><Icon.check size={18} /></span>
+                <div>
+                  <strong>Message sent</strong>
+                  <p>Thanks for reaching out. I&apos;ll reply to your email soon.</p>
+                  <button type="button" className="text-link" onClick={() => setFormSubmitted(false)}>
+                    Send another message
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                {formError && (
+                  <div className="form-error" role="alert">{formErrorMsg || 'Could not send. Please try again.'}</div>
+                )}
+                <div className="form-actions">
+                  <button type="submit" className="btn btn--primary" disabled={formSubmitting} aria-busy={formSubmitting}>
+                    {formSubmitting ? 'Sending…' : 'Send message'}
+                    {!formSubmitting && <Icon.arrowRight size={16} />}
+                  </button>
+                  <button type="button" className="btn btn--ghost" onClick={handleWhatsApp}>
+                    <WhatsAppIcon size={17} /> Send on WhatsApp
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        </Reveal>
+
+        <Reveal className="contact__direct" delay={0.08}>
+          <h3 className="subhead">Reach me directly</h3>
+          <ul className="channels">
+            {channels.map((c) => (
+              <li key={c.label}>
+                <a
+                  href={c.href}
+                  className="channel"
+                  {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                >
+                  <span className="icon-tile">{c.icon}</span>
+                  <span className="channel__text">
+                    <span className="channel__label">{c.label}</span>
+                    <span className="channel__value">{c.value}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="contact__location"><Icon.pin size={16} /> {PROFILE.location} · open to remote work worldwide</p>
+        </Reveal>
       </div>
-    </section>
+    </Section>
   )
 }

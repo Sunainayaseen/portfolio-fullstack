@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sunaina-yaseen.vercel.app/sitemap.xml

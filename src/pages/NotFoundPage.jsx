@@ -5,22 +5,23 @@ export default function NotFoundPage() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = 'Page Not Found | Sunaina Yaseen'
+    document.title = 'Page not found | Sunaina Yaseen'
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = 'noindex'
+    document.head.appendChild(robots)
+    return () => robots.remove()
   }, [])
 
   return (
-    <section className="section visible page-section not-found">
-      <div className="container not-found-inner">
-        <p className="not-found-code" aria-hidden="true">404</p>
-        <h1 className="section-title">Bug Found: This Page Doesn&apos;t Exist</h1>
-        <p className="not-found-report">
-          <span className="not-found-label">Steps to reproduce</span>
-          <code>GET {pathname}</code>
-          <span className="not-found-label">Expected</span> a page · <span className="not-found-label">Actual</span> nothing here
-        </p>
-        <div className="hero-buttons not-found-actions">
-          <Link to="/" className="btn btn-primary">Back to Home</Link>
-          <Link to="/projects" className="btn btn-outline">View QA Projects</Link>
+    <section className="not-found">
+      <div className="container">
+        <p className="kicker"><span className="kicker__index">404</span>Not found</p>
+        <h1 className="section__title">This route doesn&apos;t exist</h1>
+        <pre className="not-found__code"><code>{`GET ${pathname}\n→ 404 Not Found`}</code></pre>
+        <div className="hero__ctas">
+          <Link to="/" className="btn btn--primary">Back to home</Link>
+          <Link to="/#projects" className="btn btn--ghost">View projects</Link>
         </div>
       </div>
     </section>
