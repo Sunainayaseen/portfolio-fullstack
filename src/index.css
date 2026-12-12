@@ -492,11 +492,19 @@ main:focus { outline: none; }
 .project__tagline { color: var(--accent); font-size: 0.92rem; font-weight: 500; }
 .project__summary { color: var(--text-2); font-size: 0.94rem; }
 .project .tags { margin-top: 4px; }
+/* Same layout on every card: details link on its own line, then equal-width buttons
+   (Live Demo always left, Code always right), whatever links a project has. */
 .project__actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  display: grid; gap: 10px;
   margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);
 }
-.project__actions .btn--quiet { margin-right: auto; }
+.project__actions .btn--quiet { justify-self: start; }
+.project__links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.project__links .btn { width: 100%; justify-content: center; }
+.project--featured .project__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.project--featured .project__actions .btn--quiet { margin-right: auto; }
+.project--featured .project__links { display: flex; gap: 8px; }
+.project--featured .project__links .btn { width: auto; }
 .project__highlights { display: grid; gap: 8px; margin: 4px 0; }
 .project__highlights li, .checklist li { display: flex; gap: 10px; font-size: 0.92rem; color: var(--text-2); }
 .project__highlights svg, .checklist svg { flex-shrink: 0; margin-top: 4px; color: var(--accent-2); }

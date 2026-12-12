@@ -86,7 +86,9 @@ function ProjectCard({ project, onOpen, featured = false, index = 0 }) {
           <button type="button" className="btn btn--small btn--quiet" onClick={() => onOpen(project)}>
             Details &amp; architecture <Icon.arrowRight size={15} />
           </button>
-          <Links project={project} compact />
+          {(project.live || project.github) && (
+            <div className="project__links"><Links project={project} compact /></div>
+          )}
         </div>
       </div>
     </Reveal>
