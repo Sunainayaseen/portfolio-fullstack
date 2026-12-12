@@ -213,13 +213,15 @@ export default function ContactSection() {
       <div className="contact">
         <Reveal className="contact__form card">
           <form onSubmit={handleContactSubmit} noValidate>
-            {/* Honeypot field: hidden from real users, bots tend to fill every field */}
+            {/* Honeypot field: hidden from real users, bots tend to fill every field.
+                Deliberately meaningless name/label: a "website" field gets filled by Chrome autofill,
+                which silently discarded real visitors' messages as spam. */}
             <div className="form-honeypot" aria-hidden="true">
-              <label htmlFor="contact-website">Website</label>
+              <label htmlFor="contact-hp">Leave this empty</label>
               <input
-                id="contact-website"
+                id="contact-hp"
                 type="text"
-                name="website"
+                name="_gotcha"
                 tabIndex={-1}
                 autoComplete="off"
                 value={formData.website}
