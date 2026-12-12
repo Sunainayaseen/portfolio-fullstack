@@ -23,8 +23,15 @@ function buildWhatsApp({ name, email, subject, message }) {
 // Primary: our own /api/contact (Vercel function, or Flask via the Vite proxy in dev).
 // Requires the API's own confirmation, so a 200 HTML page (e.g. an SPA fallback) never counts as "sent".
 async function sendViaApi(payload) {
+  const first = await postToApi(API_BASE, payload)
+  // A configured external backend (VITE_API_URL) that is down or blocks CORS: try this site's own API
+  if (first.unreachable && API_BASE) return postToApi('', payload)
+  return first
+}
+
+async function postToApi(base, payload) {
   try {
-    const res = await fetch(`${API_BASE}/api/contact`, {
+    const res = await fetch(`${base}/api/contact`, {
       method: 'POST',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       headers: { 'Content-Type': 'application/json' },
@@ -33,11 +40,12 @@ async function sendViaApi(payload) {
     const data = await res.json().catch(() => ({}))
     if (res.ok && data.status === 'success') return { ok: true }
     if (res.status === 400 && data.errors) return { ok: false, fieldErrors: data.errors }
-    console.warn('[contact] /api/contact did not deliver:', res.status, data)
-    return { ok: false }
+    console.warn(`[contact] ${base || 'same-origin'} /api/contact did not deliver:`, res.status, data)
+    // No JSON from our API (e.g. a parked or deleted host's HTML page) counts as unreachable
+    return { ok: false, unreachable: !data.status }
   } catch (err) {
-    console.warn('[contact] /api/contact unreachable:', err.message)
-    return { ok: false }
+    console.warn(`[contact] ${base || 'same-origin'} /api/contact unreachable:`, err.message)
+    return { ok: false, unreachable: true }
   }
 }
 
